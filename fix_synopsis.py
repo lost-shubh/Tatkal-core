@@ -99,6 +99,7 @@ for index in (75, 151):
             sect.insert(0, section_type)
         section_type.set(qn("w:val"), "continuous")
 
+
 def plain_heading(index, text, size):
     paragraph = doc.paragraphs[index]
     paragraph.style = doc.styles["Normal"]
@@ -116,11 +117,13 @@ def plain_heading(index, text, size):
         run._element.get_or_add_rPr().append(color)
     color.set(qn("w:val"), "1F3656")
 
+
 def remove_page_break_before(paragraph):
     ppr = paragraph._p.get_or_add_pPr()
     page_break = ppr.find(qn("w:pageBreakBefore"))
     if page_break is not None:
         ppr.remove(page_break)
+
 
 # These headings inherit page-before behaviour from the template. Make their
 # formatting explicit so they follow preceding content instead of creating
@@ -199,20 +202,56 @@ for number, text in enumerate(future_scope, start=1):
 
 # Align the proposed module map with the project architecture.
 module_rows = [
-    ("main.c", "Program entry point, configuration, CLI routing, server startup, and signal handling."),
-    ("supervisor.c", "Process lifecycle demonstration, child reaping, and shutdown support."),
-    ("ipc.c / ipc.h", "POSIX shared-memory request ring and process-shared semaphore operations."),
+    (
+        "main.c",
+        "Program entry point, configuration, CLI routing, server startup, and signal handling.",
+    ),
+    (
+        "supervisor.c",
+        "Process lifecycle demonstration, child reaping, and shutdown support.",
+    ),
+    (
+        "ipc.c / ipc.h",
+        "POSIX shared-memory request ring and process-shared semaphore operations.",
+    ),
     ("ingress.c", "Local request parsing and optional network-ingress interface."),
     ("queue.c", "Bounded in-process priority task queue, FCFS dispatch, and aging."),
-    ("worker_pool.c", "POSIX thread creation, task dispatch, booking execution, and worker shutdown."),
-    ("booking.c", "Berth data, validation, allocation, readers-writers queries, and rollback."),
-    ("algorithms.c", "Banker, Wait-For Graph, Clock, and C-SCAN simulations and traces."),
-    ("wal.c", "Append-only reservation log, integrity validation, WAL replay, and recovery."),
-    ("metrics.c", "Counters, latency summaries, queue statistics, and benchmark reporting."),
-    ("client.c", "Interactive local customer client that submits reservation requests."),
-    ("tests.c", "Deterministic correctness, queue, concurrency, WAL, and algorithm tests."),
-    ("Makefile", "Linux/POSIX build targets for server, client, tests, and smoke checks."),
-    ("README.md", "Build, two-terminal reservation workflow, commands, and limitations."),
+    (
+        "worker_pool.c",
+        "POSIX thread creation, task dispatch, booking execution, and worker shutdown.",
+    ),
+    (
+        "booking.c",
+        "Berth data, validation, allocation, readers-writers queries, and rollback.",
+    ),
+    (
+        "algorithms.c",
+        "Banker, Wait-For Graph, Clock, and C-SCAN simulations and traces.",
+    ),
+    (
+        "wal.c",
+        "Append-only reservation log, integrity validation, WAL replay, and recovery.",
+    ),
+    (
+        "metrics.c",
+        "Counters, latency summaries, queue statistics, and benchmark reporting.",
+    ),
+    (
+        "client.c",
+        "Interactive local customer client that submits reservation requests.",
+    ),
+    (
+        "tests.c",
+        "Deterministic correctness, queue, concurrency, WAL, and algorithm tests.",
+    ),
+    (
+        "Makefile",
+        "Linux/POSIX build targets for server, client, tests, and smoke checks.",
+    ),
+    (
+        "README.md",
+        "Build, two-terminal reservation workflow, commands, and limitations.",
+    ),
 ]
 for row, (module, purpose) in zip(doc.tables[4].rows[1:], module_rows):
     replace_cell(row.cells[0], module)
@@ -220,14 +259,38 @@ for row, (module, purpose) in zip(doc.tables[4].rows[1:], module_rows):
 
 # Update visible operational test coverage in the existing test-case table.
 tests = [
-    ("Booking correctness", "Concurrent requests for one berth; at most one confirmation; rollback releases tentative berths."),
-    ("Queue boundaries", "Full and empty queue conditions; no overwrite, lost task, or starvation of aged work."),
-    ("Client and IPC", "Local client submits validated requests through the shared-memory ring; server consumes them safely."),
-    ("Banker's safety", "Known safe and unsafe allocation examples with expected grant or defer outcomes."),
-    ("Deadlock detection", "Construct a Wait-For Graph cycle and verify documented victim rollback and retry."),
-    ("Page replacement", "Known reference strings; verify faults, replacement trace, and final frame contents."),
-    ("Disk scheduling", "Fixed cylinder sequence; verify C-SCAN order, wrap movement, and total movement."),
-    ("WAL recovery", "Restart after complete, corrupt, and incomplete records; reject invalid or duplicate events and rebuild valid state."),
+    (
+        "Booking correctness",
+        "Concurrent requests for one berth; at most one confirmation; rollback releases tentative berths.",
+    ),
+    (
+        "Queue boundaries",
+        "Full and empty queue conditions; no overwrite, lost task, or starvation of aged work.",
+    ),
+    (
+        "Client and IPC",
+        "Local client submits validated requests through the shared-memory ring; server consumes them safely.",
+    ),
+    (
+        "Banker's safety",
+        "Known safe and unsafe allocation examples with expected grant or defer outcomes.",
+    ),
+    (
+        "Deadlock detection",
+        "Construct a Wait-For Graph cycle and verify documented victim rollback and retry.",
+    ),
+    (
+        "Page replacement",
+        "Known reference strings; verify faults, replacement trace, and final frame contents.",
+    ),
+    (
+        "Disk scheduling",
+        "Fixed cylinder sequence; verify C-SCAN order, wrap movement, and total movement.",
+    ),
+    (
+        "WAL recovery",
+        "Restart after complete, corrupt, and incomplete records; reject invalid or duplicate events and rebuild valid state.",
+    ),
 ]
 for row, (case, validation) in zip(doc.tables[5].rows[1:], tests):
     replace_cell(row.cells[0], case)

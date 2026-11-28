@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Isolated TCP/epoll ingress regression test."""
+
 import os
 import socket
 import subprocess
@@ -10,14 +11,26 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = 5097
 
 with tempfile.TemporaryDirectory() as directory:
-    env = os.environ | {"TATKAL_WAL": os.path.join(directory, "network.wal"), "TATKAL_RING": "/tatkal_network_test"}
-    server = subprocess.Popen(["./tatkal-core", "server", "2", str(PORT)], cwd=ROOT, env=env,
-                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    env = os.environ | {
+        "TATKAL_WAL": os.path.join(directory, "network.wal"),
+        "TATKAL_RING": "/tatkal_network_test",
+    }
+    server = subprocess.Popen(
+        ["./tatkal-core", "server", "2", str(PORT)],
+        cwd=ROOT,
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
     time.sleep(0.4)
     with socket.create_connection(("127.0.0.1", PORT), timeout=3) as client:
         client.sendall(b"9001,12034,2,1,10\n")
         response = client.recv(256).decode()
-    assert response.startswith("CONFIRMED request=9001 train=12034 berths=10,11"), response
+    assert response.startswith(
+        "CONFIRMED request=9001 train=12034 berths=10,11"
+    ), response
     with socket.create_connection(("127.0.0.1", PORT), timeout=3) as client:
         client.sendall(b"STATUS,9001\n")
         status = client.recv(256).decode()
@@ -37,6 +50,10 @@ with tempfile.TemporaryDirectory() as directory:
     server.stdin.write("shutdown\n")
     server.stdin.flush()
     output, _ = server.communicate(timeout=5)
-    assert "TCP/epoll=" in output and "Confirmed:       1" in output and "Rejected:        1" in output, output
+    assert (
+        "TCP/epoll=" in output
+        and "Confirmed:       1" in output
+        and "Rejected:        1" in output
+    ), output
 
 print("network TCP/epoll test: passed")

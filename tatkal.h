@@ -14,7 +14,12 @@
 #define WAL_VERSION 2u
 
 typedef enum { PRIORITY_GENERAL, PRIORITY_MEDIUM, PRIORITY_HIGH } Priority;
-typedef enum { REQUEST_PENDING, REQUEST_CONFIRMED, REQUEST_REJECTED, REQUEST_CANCELLED } RequestStatus;
+typedef enum {
+    REQUEST_PENDING,
+    REQUEST_CONFIRMED,
+    REQUEST_REJECTED,
+    REQUEST_CANCELLED
+} RequestStatus;
 
 typedef struct {
     uint64_t id;
@@ -51,11 +56,21 @@ typedef struct {
     size_t seen_count, seen_cap;
 } BookingSystem;
 
-typedef struct { BookingRequest items[3][QUEUE_CAPACITY]; int head[3], tail[3], count[3], total; pthread_mutex_t lock; pthread_cond_t not_empty, not_full; int stopping; } TaskQueue;
-typedef struct { FILE *file; pthread_mutex_t lock; } Wal;
+typedef struct {
+    BookingRequest items[3][QUEUE_CAPACITY];
+    int head[3], tail[3], count[3], total;
+    pthread_mutex_t lock;
+    pthread_cond_t not_empty, not_full;
+    int stopping;
+} TaskQueue;
+typedef struct {
+    FILE *file;
+    pthread_mutex_t lock;
+} Wal;
 
 typedef struct {
-    uint64_t submitted, confirmed, rejected, wal_failures, queue_high_water, aged_promotions;
+    uint64_t submitted, confirmed, rejected, wal_failures, queue_high_water,
+        aged_promotions;
     uint64_t response_total_ms, response_max_ms;
     uint64_t queue_wait_total_ms[3], queue_wait_max_ms[3], dispatched[3];
     uint64_t response_times[10000]; // Fixed buffer for latency tracking (P95)
@@ -65,7 +80,8 @@ typedef struct {
 
 typedef struct {
     uint64_t sampled_at_ms, submitted, confirmed, rejected, wal_failures;
-    uint64_t queue_high_water, response_total_ms, response_max_ms, p95_ms, aged_promotions;
+    uint64_t queue_high_water, response_total_ms, response_max_ms, p95_ms,
+        aged_promotions;
     uint64_t queue_wait_total_ms[3], queue_wait_max_ms[3], dispatched[3];
     int latency_samples, queue_total, queue_count[3];
 } MetricsSnapshot;
@@ -79,7 +95,8 @@ BookingResult booking_cancel(BookingSystem *s, Wal *w, uint64_t request_id);
 void booking_rollback(BookingSystem *s, const BookingResult *r);
 
 /* New: Booking Queries */
-int booking_query_status(BookingSystem *s, uint64_t request_id, BookingResult *out);
+int booking_query_status(BookingSystem *s, uint64_t request_id,
+                         BookingResult *out);
 void booking_list_confirmed(BookingSystem *s, FILE *out);
 void booking_print_availability(BookingSystem *s, int train_id, FILE *out);
 int booking_available_count(BookingSystem *s, int train_id);
@@ -100,8 +117,10 @@ int wal_fault_demo(FILE *out);
 int wal_migrate_legacy(const char *source, const char *destination, FILE *out);
 
 /* Modular Algorithms */
-int algo_banker_safe(int available[], int allocation[][3], int maximum[][3], int num_p, int num_r);
-int algo_banker_request(int available[], int allocation[][3], int maximum[][3], int num_p, int num_r, int process, const int request[]);
+int algo_banker_safe(int available[], int allocation[][3], int maximum[][3],
+                     int num_p, int num_r);
+int algo_banker_request(int available[], int allocation[][3], int maximum[][3],
+                        int num_p, int num_r, int process, const int request[]);
 int algo_wfg_cycle(int g[4][4], int *victim);
 void algo_clock_demo(FILE *o, int frames_count, int refs[], int refs_count);
 void algo_fifo_demo(FILE *o, int frames_count, int refs[], int refs_count);
@@ -122,7 +141,8 @@ int run_ipc_queue_demo(FILE *out);
 int ingress_load_file(const char *path, TaskQueue *q, Metrics *m);
 typedef struct TcpIngress TcpIngress;
 int ingress_tcp_start(const char *bind_address, int port, TcpIngress **out);
-int ingress_tcp_poll(TcpIngress *tcp, TaskQueue *q, Metrics *m, BookingSystem *booking, Wal *wal, int timeout_ms);
+int ingress_tcp_poll(TcpIngress *tcp, TaskQueue *q, Metrics *m,
+                     BookingSystem *booking, Wal *wal, int timeout_ms);
 void ingress_tcp_stop(TcpIngress *tcp);
 
 /* Metrics */
